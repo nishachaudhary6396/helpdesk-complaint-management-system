@@ -2,12 +2,14 @@
 
 namespace Database\Factories;
 
+use App\Enums\Role;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\User>
+ * @extends Factory<User>
  */
 class UserFactory extends Factory
 {
@@ -29,7 +31,30 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'role' => Role::Employee->value,
+            'department' => fake()->randomElement(['Finance', 'HR', 'Sales', 'Operations', 'Engineering', 'Marketing']),
+            'is_active' => true,
         ];
+    }
+
+    public function admin(): static
+    {
+        return $this->state(fn () => ['role' => Role::Admin->value, 'department' => 'IT']);
+    }
+
+    public function agent(): static
+    {
+        return $this->state(fn () => ['role' => Role::Agent->value, 'department' => 'IT Support']);
+    }
+
+    public function employee(): static
+    {
+        return $this->state(fn () => ['role' => Role::Employee->value]);
+    }
+
+    public function inactive(): static
+    {
+        return $this->state(fn () => ['is_active' => false]);
     }
 
     /**
